@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Movie Recommender System | </title>
+    <meta name="description" content="AI-based movie recommender system with aesthetic pink-black theme." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Poppins", sans-serif;
+            background: #000000;
+            color: #ffd6e7;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            border: 2px solid #ff9acb;
+            padding: 25px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #000000, #0a0a0a);
+            box-shadow: 0 0 25px rgba(255, 192, 203, 0.25);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffb6d9;
+            font-size: 36px;
+            text-shadow: 0 0 15px #ff7bbf;
+            margin-bottom: 5px;
+        }
+
+        p {
+            text-align: center;
+            color: #ffcce3;
+            font-size: 15px;
+        }
+
+        select, input {
+            padding: 14px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid #ff7bbf;
+            margin-top: 12px;
+            background: #0f0f0f;
+            color: #ffceea;
+            font-size: 16px;
+            box-shadow: inset 0 0 12px rgba(255, 146, 193, 0.25);
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 14px;
+            width: 100%;
+            background: linear-gradient(90deg, #ff7bbf, #ffb6d9, #ff7bbf);
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 12px #ff7bbf;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px #ff9acb;
+        }
+
+        .result-box {
+            margin-top: 24px;
+            padding: 18px;
+            background: #0c0c0c;
+            border-radius: 12px;
+            border: 1px solid #ff8fc9;
+            box-shadow: 0 0 18px rgba(255, 185, 214, 0.3);
+        }
+
+        .movie {
+            padding: 10px 0;
+            border-bottom: 1px solid #402030;
+            font-size: 17px;
+            color: #ffe2ef;
+        }
+
+        .movie:last-child {
+            border-bottom: none;
+        }
+
+        h3 {
+            color: #ff9fcd;
+            margin-bottom: 12px;
+            font-size: 22px;
+            text-shadow: 0 0 10px #ff7bbf;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #ffb6d9;
+            font-size: 13px;
+            text-shadow: 0 0 8px #ff7bbf;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Movie Recommender</h1>
+        <p>Choose your genre → Enter a movie → Get smart AI recommendations 💗</p>
+
+        <!-- Genre Selection -->
+        <label><strong>Select Genre:</strong></label>
+        <select id="genreSelect">
+            <option value="">-- Choose Genre --</option>
+            <option>Action</option>
+            <option>Sci-Fi</option>
+            <option>Horror</option>
+            <option>Thriller</option>
+            <option>Romance</option>
+            <option>Mystery</option>
+            <option>Adventure</option>
+            <option>Fantasy</option>
+            <option>Biography</option>
+            <option>Superhero</option>
+            <option>Crime</option>
+        </select>
+
+        <button onclick="filterByGenre()">Show Movies</button>
+
+        <div id="genreResults" class="result-box" style="display:none;"></div>
+
+        <!-- Movie Selection -->
+        <label style="margin-top:20px;"><strong>Enter a Movie Name:</strong></label>
+        <input type="text" id="movieInput" placeholder="Type movie name...">
+
+        <button onclick="recommendMovies()">Recommend Similar Movies</button>
+
+        <div id="recommendResults" class="result-box" style="display:none;"></div>
+    </div>
+
+    <footer>Made with 💗</footer>
+
+    <script>
+        const movies = [
+            { title: "Avengers Endgame", genre: "Action" },
+            { title: "Interstellar", genre: "Sci-Fi" },
+            { title: "Inception", genre: "Sci-Fi" },
+            { title: "The Dark Knight", genre: "Action" },
+            { title: "The Matrix", genre: "Sci-Fi" },
+            { title: "Gravity", genre: "Sci-Fi" },
+            { title: "Thor", genre: "Action" },
+            { title: "Guardians of the Galaxy", genre: "Sci-Fi" },
+            { title: "Doctor Strange", genre: "Fantasy" },
+            { title: "Avatar", genre: "Sci-Fi" },
+            { title: "Titanic", genre: "Romance" },
+            { title: "The Terminator", genre: "Action" },
+            { title: "Jurassic Park", genre: "Adventure" },
+            { title: "Shutter Island", genre: "Thriller" },
+            { title: "The Martian", genre: "Sci-Fi" },
+            { title: "Star Wars", genre: "Sci-Fi" },
+            { title: "Fast and Furious 7", genre: "Action" },
+            { title: "Black Panther", genre: "Superhero" },
+            { title: "Deadpool", genre: "Action" },
+            { title: "The Conjuring", genre: "Horror" },
+            { title: "A Quiet Place", genre: "Horror" },
+            { title: "John Wick", genre: "Action" },
+            { title: "Extraction", genre: "Action" },
+            { title: "Baby Driver", genre: "Action" },
+            { title: "Tenet", genre: "Sci-Fi" },
+            { title: "Now You See Me", genre: "Mystery" },
+            { title: "Lucy", genre: "Sci-Fi" },
+            { title: "Limitless", genre: "Sci-Fi" },
+            { title: "The Imitation Game", genre: "Biography" },
+            { title: "Hunger Games", genre: "Adventure" },
+            { title: "Maze Runner", genre: "Adventure" },
+            { title: "Ready Player One", genre: "Sci-Fi" },
+            { title: "The Godfather", genre: "Crime" },
+            { title: "Fight Club", genre: "Thriller" },
+            { title: "Se7en", genre: "Crime" },
+            { title: "Knives Out", genre: "Mystery" },
+            { title: "Jumanji", genre: "Adventure" },
+            { title: "Pirates of the Caribbean", genre: "Adventure" },
+            { title: "Fantastic Beasts", genre: "Fantasy" },
+            { title: "Lord of the Rings", genre: "Fantasy" }
+        ];
+
+        function filterByGenre() {
+            const genre = document.getElementById("genreSelect").value;
+            const box = document.getElementById("genreResults");
+
+            if (!genre) {
+                box.style.display = "none";
+                return;
+            }
+
+            const filtered = movies.filter(m => m.genre.toLowerCase() === genre.toLowerCase());
+
+            box.innerHTML = "<h3>Movies in " + genre + ":</h3>" +
+                filtered.map(m => `<div class='movie'>${m.title}</div>`).join("");
+
+            box.style.display = "block";
+        }
+
+        function recommendMovies() {
+            const movieName = document.getElementById("movieInput").value.trim();
+            const box = document.getElementById("recommendResults");
+
+            if (!movieName) {
+                box.style.display = "none";
+                return;
+            }
+
+            let movieExists = movies.filter(m => m.title.toLowerCase() === movieName.toLowerCase());
+
+            if (movieExists.length === 0) {
+                box.innerHTML = "<p>❌ Movie not found. Try another name.</p>";
+                box.style.display = "block";
+                return;
+            }
+
+            const genre = movieExists[0].genre;
+            const suggestions = movies.filter(m => m.genre === genre && m.title !== movieName);
+
+            box.innerHTML = `<h3>Movies similar to "${movieName}":</h3>` +
+                suggestions.map(m => `<div class='movie'>${m.title}</div>`).join("");
+
+            box.style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
